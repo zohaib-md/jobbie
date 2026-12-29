@@ -4,6 +4,9 @@ const SECTION_ALIASES = [
   ['education', /^(education|academics)\b/i],
   ['summary', /^(summary|profile|about)\b/i],
   ['projects', /^(projects|selected projects)\b/i],
+  ['skills', /^core competencies\s*:?$/i],
+  ['experience', /^professional history\s*:?$/i],
+  ['education', /^academic background\s*:?$/i],
 ];
 
 export function normalizeResumeText(text = '') {

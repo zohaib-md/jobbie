@@ -17,6 +17,29 @@ async function loadResume(name) {
   return readFile(join(fixtures, name), 'utf8');
 }
 
+test('alternate headings route only the stated facts to their canonical sections', async () => {
+  const name = 'alternate-headings.md';
+  const { facts, sections } = extractFactsFromResume(await loadResume(name), name);
+
+  assert.equal(sections.header, '');
+  assert.equal(sections.skills, 'Rust, SQL');
+  assert.equal(sections.experience, '- Built a sample dashboard');
+  assert.equal(sections.education, 'Certificate in design');
+  assert.deepEqual(facts.map(({ type, value, source }) => [type, value, source.section]), [
+    ['skill', 'Rust', 'Skills'],
+    ['skill', 'SQL', 'Skills'],
+    ['highlight', 'Built a sample dashboard', 'Experience'],
+    ['education', 'Certificate in design', 'Education'],
+  ]);
+});
+
+test('a sentence starting with an alternate heading stays in its own section', () => {
+  const line = 'Core competencies include careful editing.';
+  const { sections } = extractFactsFromResume(`Summary\n${line}`);
+  assert.equal(sections.summary, line);
+  assert.equal(sections.skills, '');
+});
+
 function fakeProfile(facts) {
   return {
     fullName: facts.find((fact) => fact.type === 'fullName')?.value ?? 'Jordan Blake',
